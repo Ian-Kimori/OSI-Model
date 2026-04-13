@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSI Model — End-to-End Communication Reference</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2430;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7fff72;
+    --accent4: #ffcb47;
+    --text: #c9d1e0;
+    --muted: #5a6478;
+    --white: #f0f4ff;
+    --l7: #ff6b6b;
+    --l6: #ff9a6b;
+    --l5: #ffcb6b;
+    --l4: #b5ff6b;
+    --l3: #6bffcb;
+    --l2: #6bafff;
+    --l1: #c16bff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    padding: 40px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── HEADER ─────────────────────────────────────── */
+  .masthead {
+    border-left: 3px solid var(--accent);
+    padding: 0 0 0 24px;
+    margin-bottom: 56px;
+  }
+  .masthead .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .masthead h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+  .masthead h1 span { color: var(--accent); }
+  .masthead p {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 640px;
+  }
+
+  /* ── SECTION HEADINGS ───────────────────────────── */
+  .section-head {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin: 56px 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-head::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+  h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent4);
+    margin: 20px 0 8px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  p { margin-bottom: 12px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── OSI STACK VISUAL ───────────────────────────── */
+  .osi-dual {
+    display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    gap: 0;
+    margin: 32px 0;
+    position: relative;
+  }
+  .osi-col-label {
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+  .osi-layer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    margin: 2px 0;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
+    cursor: default;
+  }
+  .osi-layer:hover { border-color: var(--border); background: var(--surface2); }
+  .osi-layer .num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    width: 18px;
+    text-align: right;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .osi-layer .name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    width: 100px;
+  }
+  .osi-layer .pdu {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .osi-layer.r .name { text-align: right; }
+  .osi-layer.r { flex-direction: row-reverse; }
+  .osi-layer.r .num { text-align: left; }
+  .l7c { color: var(--l7); } .l6c { color: var(--l6); }
+  .l5c { color: var(--l5); } .l4c { color: var(--l4); }
+  .l3c { color: var(--l3); } .l2c { color: var(--l2); }
+  .l1c { color: var(--l1); }
+
+  .osi-arrows {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding-top: 22px;
+  }
+  .osi-arrows .arr {
+    font-size: 16px;
+    color: var(--accent);
+    line-height: 1;
+    margin: 1px 0;
+  }
+
+  /* ── FLOW DIAGRAM ───────────────────────────────── */
+  .flow-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px;
+    margin: 24px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    overflow-x: auto;
+  }
+  .flow-diagram pre {
+    color: var(--text);
+    line-height: 1.8;
+    white-space: pre;
+  }
+
+  /* ── LAYER CARDS ────────────────────────────────── */
+  .layer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin: 12px 0;
+    overflow: hidden;
+  }
+  .layer-card-header {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .layer-num-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--surface2);
+  }
+  .layer-card-header h3 {
+    margin: 0;
+    font-size: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .layer-card-header .pdu-badge {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+  .layer-card-body { padding: 16px 20px; }
+  .layer-card-body .devices {
+    margin-top: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .layer-card-body .devices span {
+    color: var(--accent4);
+    margin-right: 8px;
+  }
+
+  /* ── INFO BOX ───────────────────────────────────── */
+  .infobox {
+    border-left: 3px solid var(--accent2);
+    background: rgba(255,107,53,0.06);
+    padding: 14px 18px;
+    border-radius: 0 4px 4px 0;
+    margin: 16px 0;
+  }
+  .infobox.blue {
+    border-left-color: var(--accent);
+    background: rgba(0,212,255,0.06);
+  }
+  .infobox.green {
+    border-left-color: var(--accent3);
+    background: rgba(127,255,114,0.06);
+  }
+  .infobox .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 6px;
+  }
+  .infobox.blue .label { color: var(--accent); }
+  .infobox.green .label { color: var(--accent3); }
+
+  /* ── TWO-COLUMN GRID ────────────────────────────── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+  }
+  .card h3 { margin-top: 0; }
+
+  /* ── CODE INLINE ─────────────────────────────────── */
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    background: var(--surface2);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--accent4);
+  }
+
+  /* ── TABLE ───────────────────────────────────────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  /* ── ENCAP BOX ───────────────────────────────────── */
+  .encap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 16px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+  .encap-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .encap-label {
+    width: 80px;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .encap-bar {
+    display: flex;
+    height: 30px;
+    border-radius: 3px;
+    overflow: hidden;
+    flex: 1;
+  }
+  .encap-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    padding: 0 6px;
+  }
+  .seg-data { background: rgba(90,100,120,0.3); color: var(--muted); flex: 1; }
+  .seg-l7 { background: rgba(255,107,107,0.25); color: var(--l7); }
+  .seg-l6 { background: rgba(255,154,107,0.25); color: var(--l6); }
+  .seg-l5 { background: rgba(255,203,107,0.25); color: var(--l5); }
+  .seg-l4 { background: rgba(181,255,107,0.25); color: var(--l4); }
+  .seg-l3 { background: rgba(107,255,203,0.25); color: var(--l3); }
+  .seg-l2h { background: rgba(107,175,255,0.25); color: var(--l2); }
+  .seg-l2t { background: rgba(107,175,255,0.15); color: var(--l2); }
+  .seg-l1 { background: rgba(193,107,255,0.20); color: var(--l1); width: 100%; justify-content: center; }
+
+  /* ── VPN DIAGRAM ─────────────────────────────────── */
+  .vpn-arch {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  ul { padding-left: 20px; margin: 8px 0 12px; }
+  li { margin-bottom: 4px; }
+
+  .highlight { color: var(--accent); font-weight: 600; }
+  .highlight2 { color: var(--accent2); font-weight: 600; }
+  .highlight3 { color: var(--accent3); font-weight: 600; }
+  .highlight4 { color: var(--accent4); font-weight: 600; }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="tag">Network Architecture Reference</div>
+  <h1>OSI Model<br><span>End-to-End Communication</span></h1>
+  <p>A complete technical reference — from a client keystroke to a server response and back, covering encapsulation, routing, VPN tunnelling, ARP, and every device that touches a packet.</p>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  PART 1 — THE OSI STACK                              -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="section-head">01 — The OSI Reference Model</div>
+<h2>Two stacks, mirrored across a wire</h2>
+
+<p>When a client talks to a server, two complete OSI stacks are involved — one on each host. The data flows <strong>down</strong> the sender's stack (encapsulation), across the physical medium, and then <strong>up</strong> the receiver's stack (decapsulation). Every layer on the sender has a peer layer on the receiver; they communicate via headers, not directly.</p>
+
+<!-- Dual OSI Stack Visual -->
+<div class="osi-dual">
+  <div>
+    <div class="osi-col-label">CLIENT (sender)</div>
+    <div class="osi-layer"><span class="num">7</span><span class="name l7c">Application</span><span class="pdu">Data</span></div>
+    <div class="osi-layer"><span class="num">6</span><span class="name l6c">Presentation</span><span class="pdu">Data</span></div>
+    <div class="osi-layer"><span class="num">5</span><span class="name l5c">Session</span><span class="pdu">Data</span></div>
+    <div class="osi-layer"><span class="num">4</span><span class="name l4c">Transport</span><span class="pdu">Segment</span></div>
+    <div class="osi-layer"><span class="num">3</span><span class="name l3c">Network</span><span class="pdu">Packet</span></div>
+    <div class="osi-layer"><span class="num">2</span><span class="name l2c">Data Link</span><span class="pdu">Frame</span></div>
+    <div class="osi-layer"><span class="num">1</span><span class="name l1c">Physical</span><span class="pdu">Bits</span></div>
+  </div>
+  <div class="osi-arrows">
+    <div style="height:22px"></div>
+    <div class="arr">↔</div>
+    <div class="arr">↔</div>
+    <div class="arr">↔</div>
+    <div class="arr">↔</div>
+    <div class="arr">↔</div>
+    <div class="arr">↔</div>
+    <div class="arr">↔</div>
+  </div>
+  <div>
+    <div class="osi-col-label">SERVER (receiver)</div>
+    <div class="osi-layer r"><span class="num">7</span><span class="name l7c">Application</span><span class="pdu">Data</span></div>
+    <div class="osi-layer r"><span class="num">6</span><span class="name l6c">Presentation</span><span class="pdu">Data</span></div>
+    <div class="osi-layer r"><span class="num">5</span><span class="name l5c">Session</span><span class="pdu">Data</span></div>
+    <div class="osi-layer r"><span class="num">4</span><span class="name l4c">Transport</span><span class="pdu">Segment</span></div>
+    <div class="osi-layer r"><span class="num">3</span><span class="name l3c">Network</span><span class="pdu">Packet</span></div>
+    <div class="osi-layer r"><span class="num">2</span><span class="name l2c">Data Link</span><span class="pdu">Frame</span></div>
+    <div class="osi-layer r"><span class="num">1</span><span class="name l1c">Physical</span><span class="pdu">Bits</span></div>
+  </div>
+</div>
+
+<div class="infobox blue">
+  <div class="label">Key Principle</div>
+  Layers 1–3 are <strong>network layers</strong> — they move data between machines. Layers 4–7 are <strong>host layers</strong> — they exist only in end-devices, not in transit equipment like routers or switches. A router is "invisible" above Layer 3.
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  PART 2 — ENCAPSULATION                              -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="section-head">02 — Encapsulation & Decapsulation</div>
+<h2>Headers wrap the payload, layer by layer</h2>
+
+<p>As data travels <em>down</em> the sender's stack, each layer adds its own header (and sometimes a trailer). This is <strong>encapsulation</strong>. When it travels <em>up</em> the receiver's stack, each header is stripped — <strong>decapsulation</strong>. The PDU (Protocol Data Unit) name changes at each layer:</p>
+
+<div class="encap">
+  <div class="encap-row">
+    <div class="encap-label">L7–L5</div>
+    <div class="encap-bar">
+      <div class="encap-seg seg-l7" style="flex:0 0 60px">L7 hdr</div>
+      <div class="encap-seg seg-data">Application Data (e.g. HTTP request body)</div>
+    </div>
+  </div>
+  <div class="encap-row">
+    <div class="encap-label">L4 (TCP)</div>
+    <div class="encap-bar">
+      <div class="encap-seg seg-l4" style="flex:0 0 80px">TCP hdr</div>
+      <div class="encap-seg seg-l7" style="flex:0 0 60px">L7 hdr</div>
+      <div class="encap-seg seg-data">Data</div>
+    </div>
+  </div>
+  <div class="encap-row">
+    <div class="encap-label">L3 (IP)</div>
+    <div class="encap-bar">
+      <div class="encap-seg seg-l3" style="flex:0 0 60px">IP hdr</div>
+      <div class="encap-seg seg-l4" style="flex:0 0 80px">TCP hdr</div>
+      <div class="encap-seg seg-l7" style="flex:0 0 60px">L7 hdr</div>
+      <div class="encap-seg seg-data">Data</div>
+    </div>
+  </div>
+  <div class="encap-row">
+    <div class="encap-label">L2 (Eth)</div>
+    <div class="encap-bar">
+      <div class="encap-seg seg-l2h" style="flex:0 0 70px">ETH hdr</div>
+      <div class="encap-seg seg-l3" style="flex:0 0 60px">IP hdr</div>
+      <div class="encap-seg seg-l4" style="flex:0 0 80px">TCP hdr</div>
+      <div class="encap-seg seg-l7" style="flex:0 0 60px">L7 hdr</div>
+      <div class="encap-seg seg-data">Data</div>
+      <div class="encap-seg seg-l2t" style="flex:0 0 40px">FCS</div>
+    </div>
+  </div>
+  <div class="encap-row">
+    <div class="encap-label">L1</div>
+    <div class="encap-bar">
+      <div class="encap-seg seg-l1">Raw bits / electrical signals / photons / RF</div>
+    </div>
+  </div>
+</div>
+
+<div class="infobox">
+  <div class="label">Important</div>
+  The IP header carries <strong>source and destination IP addresses</strong>. These <em>do not change</em> hop-to-hop (except through NAT). The Ethernet header carries <strong>MAC addresses</strong> — these are <em>rewritten at every L2 hop</em> (at every router interface).
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  PART 3 — LAYER-BY-LAYER DEEP DIVE                   -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="section-head">03 — Every Layer, In Full</div>
+<h2>What each layer does, what headers it uses, what devices live here</h2>
+
+<!-- L7 -->
+<div class="layer-card">
+  <div class="layer-card-header">
+    <div class="layer-num-badge l7c">L7</div>
+    <h3 class="l7c">Application Layer</h3>
+    <div class="pdu-badge">PDU: Data</div>
+  </div>
+  <div class="layer-card-body">
+    <p>The only layer the user directly interacts with. It defines the <strong>protocol and data format</strong> for communication — not the application itself (your browser is not a layer 7 entity; it <em>uses</em> layer 7 protocols).</p>
+    <h3>Common Protocols</h3>
+    <p><code>HTTP/1.1</code> <code>HTTP/2</code> <code>HTTP/3 (QUIC)</code> <code>DNS</code> <code>SMTP</code> <code>FTP</code> <code>SSH</code> <code>SNMP</code> <code>LDAP</code></p>
+    <h3>What happens here (HTTP example)</h3>
+    <p>Your browser constructs an HTTP GET request: <code>GET /index.html HTTP/1.1\r\nHost: example.com\r\n\r\n</code>. This is the payload handed down to Layer 6. The application layer has no concept of IP addresses or ports — those are lower concerns.</p>
+    <div class="devices">Devices: <span>Hosts only</span> (clients, servers, load balancers with SSL termination, API gateways, firewalls doing deep packet inspection)</div>
+  </div>
+</div>
+
+<!-- L6 -->
+<div class="layer-card">
+  <div class="layer-card-header">
+    <div class="layer-num-badge l6c">L6</div>
+    <h3 class="l6c">Presentation Layer</h3>
+    <div class="pdu-badge">PDU: Data</div>
+  </div>
+  <div class="layer-card-body">
+    <p>Responsible for <strong>translation, compression, and encryption</strong> of data into a format the application layer can consume regardless of the underlying system.</p>
+    <h3>Functions</h3>
+    <ul>
+      <li><strong>Encoding/Translation:</strong> ASCII → EBCDIC, UTF-8 normalisation, character set conversion</li>
+      <li><strong>Encryption/Decryption:</strong> TLS/SSL operates here conceptually — it encrypts the payload before it becomes a TCP segment</li>
+      <li><strong>Compression:</strong> gzip, deflate, Brotli (HTTP compression), JPEG/MPEG for media</li>
+    </ul>
+    <h3>TLS Note</h3>
+    <p>TLS is commonly called a "transport" but it sits between L7 and L4 in practice — it encrypts the application data before TCP segmentation. In the OSI model it's cleanly L6. When you see a TLS handshake, this is two peers negotiating cipher suites, exchanging certificates, and deriving session keys — all before any HTTP data flows.</p>
+    <div class="devices">Devices: <span>Hosts only</span> (TLS termination also done by reverse proxies, WAFs, CDN edge nodes)</div>
+  </div>
+</div>
+
+<!-- L5 -->
+<div class="layer-card">
+  <div class="layer-card-header">
+    <div class="layer-num-badge l5c">L5</div>
+    <h3 class="l5c">Session Layer</h3>
+    <div class="pdu-badge">PDU: Data</div>
+  </div>
+  <div class="layer-card-body">
+    <p>Establishes, manages, and terminates <strong>sessions</strong> (logical conversations) between applications. Handles synchronisation and checkpointing for long transfers.</p>
+    <h3>Functions</h3>
+    <ul>
+      <li><strong>Session establishment:</strong> Initiates a dialogue (e.g. TCP's three-way handshake is often attributed here in practice, though TCP itself is L4)</li>
+      <li><strong>Session maintenance:</strong> Keeps the conversation alive, handles authentication at session level (e.g. RPC, NetBIOS sessions)</li>
+      <li><strong>Synchronisation / checkpointing:</strong> In long file transfers, checkpoint markers allow resumption if interrupted without restarting from zero</li>
+      <li><strong>Dialog control:</strong> Simplex, half-duplex, or full-duplex control</li>
+    </ul>
+    <h3>In practice</h3>
+    <p>In TCP/IP, the session layer is mostly absorbed into the application and transport layers. Explicit session-layer protocols include <code>NetBIOS</code>, <code>RPC</code>, <code>PPTP</code>, and <code>SIP</code> (for VoIP call setup).</p>
+    <div class="devices">Devices: <span>Hosts only</span></div>
+  </div>
+</div>
+
+<!-- L4 -->
+<div class="layer-card">
+  <div class="layer-card-header">
+    <div class="layer-num-badge l4c">L4</div>
+    <h3 class="l4c">Transport Layer</h3>
+    <div class="pdu-badge">PDU: Segment (TCP) / Datagram (UDP)</div>
+  </div>
+  <div class="layer-card-body">
+    <p>The transport layer is responsible for <strong>end-to-end communication between processes</strong> (not machines — that's L3). It introduces the concept of <strong>ports</strong> to multiplex multiple application streams over a single IP connection.</p>
+
+    <h3>TCP vs UDP</h3>
+    <div class="two-col">
+      <div class="card">
+        <h3 style="color:var(--l4)">TCP — Transmission Control Protocol</h3>
+        <ul>
+          <li>Connection-oriented (3-way handshake: SYN → SYN-ACK → ACK)</li>
+          <li>Reliable delivery with acknowledgements</li>
+          <li>Ordered delivery (sequence numbers)</li>
+          <li>Flow control (sliding window)</li>
+          <li>Congestion control (slow start, AIMD)</li>
+          <li>Used by: HTTP, HTTPS, SSH, FTP, SMTP</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--accent2)">UDP — User Datagram Protocol</h3>
+        <ul>
+          <li>Connectionless — no handshake</li>
+          <li>No delivery guarantee</li>
+          <li>No ordering</li>
+          <li>No flow or congestion control</li>
+          <li>Very low latency</li>
+          <li>Used by: DNS, VoIP, video streaming, QUIC, gaming</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>TCP Segment Header Fields</h3>
+    <p>Source port | Destination port | Sequence number | Acknowledgement number | Flags (SYN/ACK/FIN/RST/PSH) | Window size | Checksum | Urgent pointer</p>
+
+    <h3>Port Numbers</h3>
+    <p>Ports <code>0–1023</code> are well-known (HTTP=80, HTTPS=443, SSH=22, DNS=53). Ports <code>1024–49151</code> are registered. Ports <code>49152–65535</code> are ephemeral — the OS assigns these to the client side of connections.</p>
+
+    <div class="infobox green">
+      <div class="label">Critical Insight</div>
+      The transport layer is the lowest layer where there is any concept of a <strong>process or application</strong>. Below L4, there is only IP → MAC → bits. Firewalls that filter by port operate at L4. A stateful firewall tracks connection state (SYN, ESTABLISHED, FIN) also at L4.
+    </div>
+    <div class="devices">Devices: <span>Hosts, stateful firewalls, load balancers (L4 LB), some NAT devices</span></div>
+  </div>
+</div>
+
+<!-- L3 -->
+<div class="layer-card">
+  <div class="layer-card-header">
+    <div class="layer-num-badge l3c">L3</div>
+    <h3 class="l3c">Network Layer</h3>
+    <div class="pdu-badge">PDU: Packet</div>
+  </div>
+  <div class="layer-card-body">
+    <p>Responsible for <strong>logical addressing and routing</strong> — determining the path a packet takes from source to destination across multiple networks. This is where the IP address lives.</p>
+
+    <h3>IP Header Key Fields</h3>
+    <table>
+      <tr><th>Field</th><th>Purpose</th></tr>
+      <tr><td><code>Source IP</code></td><td>Originating host's IP address. Unchanged end-to-end (except NAT).</td></tr>
+      <tr><td><code>Destination IP</code></td><td>Target host's IP address. This is what routers use to make forwarding decisions.</td></tr>
+      <tr><td><code>TTL</code></td><td>Time-To-Live. Decremented by 1 at each router hop. When it hits 0, the packet is dropped (prevents routing loops). ICMP TTL Exceeded is sent back.</td></tr>
+      <tr><td><code>Protocol</code></td><td>What is inside: 6=TCP, 17=UDP, 1=ICMP, 47=GRE, 50=ESP (IPSec)</td></tr>
+      <tr><td><code>Checksum</code></td><td>Header integrity only (not payload).</td></tr>
+      <tr><td><code>Flags / Fragment Offset</code></td><td>Controls packet fragmentation across links with smaller MTUs.</td></tr>
+    </table>
+
+    <h3>Routing</h3>
+    <p>Every router maintains a <strong>routing table</strong> — a list of network prefixes (e.g. <code>10.0.0.0/8</code>) and the next-hop IP or exit interface. When a packet arrives, the router performs <strong>longest prefix match</strong>: it finds the most specific route that covers the destination IP. If no route exists, the packet is dropped (or sent to the default route <code>0.0.0.0/0</code>).</p>
+
+    <h3>Routing Protocols</h3>
+    <p><strong>Static:</strong> Administrator manually enters routes. Fine for small networks.<br>
+    <strong>Dynamic — IGP (within AS):</strong> <code>OSPF</code> (link-state, uses Dijkstra's algorithm), <code>EIGRP</code> (Cisco, distance-vector hybrid), <code>RIP</code> (old, hop-count metric).<br>
+    <strong>Dynamic — EGP (between ASes):</strong> <code>BGP</code> — the protocol that holds the internet together. Every ISP, cloud provider, and large enterprise uses BGP to advertise and receive routes. BGP is a path-vector protocol — routes carry the full AS path to prevent loops.</p>
+
+    <h3>NAT — Network Address Translation</h3>
+    <p>When your private IP (e.g. <code>192.168.1.5</code>) sends a packet to the internet, your router performs NAT: it replaces your source IP with its own public IP and records the mapping (private IP:port → public IP:port) in a NAT table. The reverse happens for responses. This is how millions of devices share one public IP.</p>
+
+    <div class="devices">Devices: <span>Routers, Layer-3 switches, firewalls, VPN gateways, load balancers (L3)</span></div>
+  </div>
+</div>
+
+<!-- L2 -->
+<div class="layer-card">
+  <div class="layer-card-header">
+    <div class="layer-num-badge l2c">L2</div>
+    <h3 class="l2c">Data Link Layer</h3>
+    <div class="pdu-badge">PDU: Frame</div>
+  </div>
+  <div class="layer-card-body">
+    <p>Responsible for <strong>node-to-node delivery on a single network segment</strong>. Packages the L3 packet into a frame, adds MAC addresses for local addressing, and handles error detection (not correction) via FCS.</p>
+
+    <h3>Two Sub-layers</h3>
+    <div class="two-col">
+      <div class="card">
+        <h3 style="color:var(--l2)">LLC — Logical Link Control</h3>
+        <p>Upper sub-layer. Provides an interface to the network layer, handles multiplexing (which L3 protocol is inside: IPv4, IPv6, ARP?), and optionally flow control and error control for unreliable media.</p>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--accent2)">MAC — Media Access Control</h3>
+        <p>Lower sub-layer. Controls how devices on the same medium share access (CSMA/CD for Ethernet, CSMA/CA for WiFi). Contains the <strong>MAC address</strong> fields and the FCS trailer.</p>
+      </div>
+    </div>
+
+    <h3>Ethernet Frame Structure</h3>
+    <p><code>Preamble (7B)</code> | <code>SFD (1B)</code> | <strong>Dest MAC (6B)</strong> | <strong>Src MAC (6B)</strong> | <code>EtherType (2B)</code> | <em>Payload (46–1500B)</em> | <code>FCS (4B)</code></p>
+
+    <h3>MAC Addresses</h3>
+    <p>48-bit hardware addresses burned into NICs by manufacturers. The first 3 bytes = OUI (Organisationally Unique Identifier — identifies the manufacturer). They are <strong>locally scoped</strong> — a MAC address only has meaning within a single L2 segment (a subnet). At every router hop, the frame is fully stripped and a new frame is built with new source/destination MACs for the next hop.</p>
+
+    <h3>Switches operate here</h3>
+    <p>A switch builds a <strong>MAC address table</strong> (CAM table) by observing source MACs on each port. When it receives a frame, it looks up the destination MAC and forwards to the correct port. If unknown, it floods to all ports except the source. This is entirely separate from routing — switches do not look at IP addresses.</p>
+
+    <h3>ARP — Address Resolution Protocol</h3>
+    <p>ARP bridges L2 and L3. When a host needs to send to an IP on the same subnet but doesn't know the MAC, it broadcasts: <em>"Who has 192.168.1.1? Tell 192.168.1.50."</em> The owner replies with its MAC. The mapping is cached in the ARP table. ARP only works within a subnet — for destinations outside the subnet, the host ARPs for the <strong>default gateway's</strong> MAC, then sends the packet to the gateway for routing.</p>
+
+    <div class="devices">Devices: <span>Switches, bridges, NICs, wireless access points, Layer-2 VLANs</span></div>
+  </div>
+</div>
+
+<!-- L1 -->
+<div class="layer-card">
+  <div class="layer-card-header">
+    <div class="layer-num-badge l1c">L1</div>
+    <h3 class="l1c">Physical Layer</h3>
+    <div class="pdu-badge">PDU: Bits</div>
+  </div>
+  <div class="layer-card-body">
+    <p>The physical layer transmits raw bits over a physical medium. It defines <strong>electrical, optical, or radio signal characteristics</strong> — voltage levels, bit timing, modulation schemes, cable types, connector pinouts, and so on. It has absolutely zero concept of addresses or frames.</p>
+
+    <h3>Media Types</h3>
+    <table>
+      <tr><th>Medium</th><th>How bits are encoded</th><th>Examples</th></tr>
+      <tr><td>Copper (Ethernet)</td><td>Differential voltage levels, Manchester encoding, PAM-4 for 25/100GbE</td><td>Cat5e, Cat6, Cat8, STP</td></tr>
+      <tr><td>Fibre Optic</td><td>Light pulses (on/off or phase modulation)</td><td>Single-mode (long range), Multi-mode (short range)</td></tr>
+      <tr><td>Wireless (WiFi)</td><td>OFDM radio modulation (BPSK, QAM), MIMO</td><td>802.11a/b/g/n/ac/ax/be</td></tr>
+      <tr><td>Cellular (4G/5G)</td><td>OFDMA, SC-FDMA, beamforming, massive MIMO</td><td>LTE, NR (5G)</td></tr>
+    </table>
+
+    <h3>How does the Physical Layer know where to send bits?</h3>
+    <div class="infobox blue">
+      <div class="label">Key Question — Answered</div>
+      <p><strong>It doesn't.</strong> This is the most important thing to understand about L1: the physical layer has <em>no addressing whatsoever</em>. It blindly transmits bits. Directionality is determined entirely by the L2 layer above it.</p>
+      <br>
+      <p>When a switch or router decides (at L2) which port to forward a frame out of, it instructs its NIC: <em>"transmit this frame on interface GigabitEthernet0/1."</em> The NIC (physical layer) simply serialises the bits and drives them as electrical/optical signals on that specific port/cable. The cable connects to exactly one next device — so by choosing the correct port, L2 has already made the addressing decision. L1 just executes it.</p>
+      <br>
+      <p>On shared media (e.g. WiFi), L1 broadcasts to everyone — L2 (MAC address filtering in the NIC) decides to accept or discard the frame.</p>
+    </div>
+
+    <h3>Physical Layer Devices</h3>
+    <p><strong>Hubs:</strong> Dumb repeaters. Receive bits on one port, amplify and retransmit on all other ports simultaneously. No addressing, no intelligence. Cause collisions on every port simultaneously — all ports are in the same collision domain. Entirely obsolete.</p>
+    <p><strong>Repeaters:</strong> Amplify/regenerate a signal to extend cable distance. Still no addressing. Extend L1 only.</p>
+    <p><strong>Transceivers, SFPs, PHY chips:</strong> Convert between digital logic and the physical signal (electrical↔optical, etc.).</p>
+    <div class="devices">Devices: <span>Hubs, repeaters, cables, connectors, transceivers, modems (partially), radio antennas</span></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  PART 4 — END-TO-END FLOW                            -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="section-head">04 — Full End-to-End Request Flow</div>
+<h2>Client → Internet → Server, step by step</h2>
+
+<p>Scenario: A client at <code>192.168.1.50</code> (private) sends an HTTPS GET to <code>203.0.113.10:443</code> (server). The client's default gateway is <code>192.168.1.1</code>. The request crosses two router hops.</p>
+
+<div class="flow-diagram">
+<pre>
+CLIENT (192.168.1.50)                                  SERVER (203.0.113.10)
+┌──────────────────────────────┐                       ┌──────────────────────┐
+│ L7  HTTP GET /index.html     │                       │ L7  HTTP response    │
+│ L6  TLS encrypt payload      │                       │ L6  TLS decrypt      │
+│ L5  Session management       │                       │ L5  Session mgmt     │
+│ L4  TCP segment              │                       │ L4  TCP ACK+segment  │
+│     Src: :52341  Dst: :443   │                       │     Src: :443        │
+│ L3  IP Packet                │                       │ L3  IP Packet        │
+│     Src: 192.168.1.50        │                       │     Src: 203.0.113.10│
+│     Dst: 203.0.113.10        │                       │     Dst: 203.0.113.10│
+│ L2  Ethernet Frame           │   ROUTER 1 (NAT GW)   │ L2  Eth Frame        │
+│     Src MAC: client_NIC      │  ┌─────────────────┐  │     Src MAC: srv_NIC │
+│     Dst MAC: gateway_MAC ────┼─►│ L3: Read IP dst │  │     Dst MAC: srv_NIC │
+│ L1  Bits on cable            │  │ L2: Strip frame  │◄─┼──────────────────────┤
+└──────────────────────────────┘  │ NAT: replace src │  └──────────────────────┘
+                                  │ IP → public IP   │
+                                  │ New L2 frame →   │        ROUTER 2
+                                  │ next hop MAC     │  ┌─────────────────┐
+                                  └──────────┬───────┘  │ L3: Read IP dst │
+                                             │           │ L2: Strip frame │
+                                             └──────────►│ New frame → srv │
+                                                         └─────────────────┘
+</pre>
+</div>
+
+<h3>Step 1 — DNS Resolution (before anything else)</h3>
+<p>Before sending a single byte of HTTP, the client must resolve the hostname. It sends a UDP packet to its configured DNS server (port 53). The DNS response returns the server's IP. This itself is a full L7→L1 round trip. The client now has the destination IP: <code>203.0.113.10</code>.</p>
+
+<h3>Step 2 — Routing Decision on the Client</h3>
+<p>The client checks its routing table: <em>is 203.0.113.10 on my local subnet (192.168.1.0/24)?</em> No. So the packet must go to the <strong>default gateway</strong> (192.168.1.1).</p>
+
+<h3>Step 3 — ARP for the Gateway</h3>
+<p>The client needs the MAC address of <code>192.168.1.1</code>. It checks its ARP cache. If not present, it broadcasts an ARP request. The gateway responds with its MAC. The client caches this.</p>
+
+<h3>Step 4 — Frame Construction</h3>
+<p>The client builds the Ethernet frame: <code>Dst MAC = gateway_MAC</code>, <code>Src MAC = client_NIC_MAC</code>. The IP packet inside has: <code>Src IP = 192.168.1.50</code>, <code>Dst IP = 203.0.113.10</code>. Note: the MAC addresses are local-hop only; the IPs are end-to-end.</p>
+
+<h3>Step 5 — Gateway Router Receives the Frame</h3>
+<p>The gateway's NIC receives bits (L1), assembles the frame (L2), verifies FCS, checks that the Dst MAC matches its own MAC — accepts. Strips the Ethernet header. Passes the IP packet up to L3. Looks up <code>203.0.113.10</code> in its routing table. Finds the next-hop router's IP. Performs NAT: replaces <code>192.168.1.50</code> with its public IP (e.g. <code>198.51.100.5</code>). Records the mapping. ARPs for next-hop router MAC. Builds new Ethernet frame with its own MAC as source, next-hop router MAC as destination. Sends bits on the WAN interface.</p>
+
+<h3>Step 6 — Transit Routers</h3>
+<p>Each intermediate router repeats the same process: strip L2 frame, read L3 IP destination, decrement TTL, look up routing table, ARP for next-hop, build new L2 frame, forward. The IP source/destination <em>do not change</em> between these hops (only the L2 MACs change at every hop). This continues until the packet reaches the server's directly-connected router.</p>
+
+<h3>Step 7 — Last-Mile Delivery to Server</h3>
+<p>The final router knows the server's subnet is directly attached. It ARPs for <code>203.0.113.10</code>, gets the server's MAC, builds the Ethernet frame, sends it. The server's NIC receives the frame, verifies MAC matches, passes up to L3, checks IP matches, passes up to L4 (TCP port 443), passes up to TLS (L6 decrypt), then L7 — HTTP — sees the GET request and processes it.</p>
+
+<h3>Step 8 — The Response</h3>
+<p>The exact reverse happens. The server builds an HTTP response, the entire stack encapsulates it, and it travels back. The gateway router's NAT table maps the returning packet's <code>198.51.100.5:443</code> back to <code>192.168.1.50:52341</code> and delivers it to the original client.</p>
+
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  PART 5 — DEVICES TABLE                              -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="section-head">05 — Devices and Their OSI Scope</div>
+
+<table>
+  <tr>
+    <th>Device</th><th>OSI Layers Processed</th><th>What it does / what it reads</th>
+  </tr>
+  <tr>
+    <td><strong>Hub</strong></td>
+    <td><span class="l1c">L1</span></td>
+    <td>Repeats all bits to all ports. No intelligence. No addressing. Creates single collision domain.</td>
+  </tr>
+  <tr>
+    <td><strong>Switch (L2)</strong></td>
+    <td><span class="l1c">L1</span> + <span class="l2c">L2</span></td>
+    <td>Reads Ethernet frames, uses MAC address table to forward to correct port. Each port = separate collision domain. Builds CAM table by learning source MACs.</td>
+  </tr>
+  <tr>
+    <td><strong>Router</strong></td>
+    <td><span class="l1c">L1</span> + <span class="l2c">L2</span> + <span class="l3c">L3</span></td>
+    <td>Strips L2, reads IP header, performs longest-prefix-match routing, decrements TTL, re-frames with new MACs, forwards. Connects different subnets/networks. Implements NAT, ACLs.</td>
+  </tr>
+  <tr>
+    <td><strong>Layer-3 Switch</strong></td>
+    <td><span class="l1c">L1</span> + <span class="l2c">L2</span> + <span class="l3c">L3</span></td>
+    <td>Switch with routing capability. Routes between VLANs at wire speed using ASICs rather than software. Used in core/distribution layer of campus networks.</td>
+  </tr>
+  <tr>
+    <td><strong>Firewall (stateful)</strong></td>
+    <td><span class="l1c">L1</span>–<span class="l4c">L4</span></td>
+    <td>Inspects IP and TCP/UDP headers. Tracks connection state (SYN, ESTABLISHED, FIN). Allows/blocks based on 5-tuple: src IP, dst IP, src port, dst port, protocol.</td>
+  </tr>
+  <tr>
+    <td><strong>Firewall (NGFW/DPI)</strong></td>
+    <td><span class="l1c">L1</span>–<span class="l7c">L7</span></td>
+    <td>Deep Packet Inspection. Decrypts TLS (with certificate), inspects application content, identifies apps regardless of port. Can enforce policy on HTTP methods, DNS queries, etc.</td>
+  </tr>
+  <tr>
+    <td><strong>IDS / IPS</strong></td>
+    <td>L3–L7</td>
+    <td>Analyses traffic for attack signatures or anomalies. IDS=detect+alert; IPS=detect+block inline. Works at packet or flow level.</td>
+  </tr>
+  <tr>
+    <td><strong>Load Balancer (L4)</strong></td>
+    <td>L1–L4</td>
+    <td>Distributes TCP connections across backend servers based on IP/port. Doesn't inspect HTTP. Uses algorithms: round-robin, least-connections, IP hash.</td>
+  </tr>
+  <tr>
+    <td><strong>Load Balancer (L7)</strong></td>
+    <td>L1–L7</td>
+    <td>Terminates TCP+TLS, reads HTTP. Routes based on URL path, Host header, cookies. Can do SSL offloading, HTTP health checks, session affinity.</td>
+  </tr>
+  <tr>
+    <td><strong>Proxy / Reverse Proxy</strong></td>
+    <td>L1–L7</td>
+    <td>Sits between client and server. Terminates the client connection fully (new connection to server). Can cache, compress, authenticate, log. Examples: Nginx, HAProxy, Squid.</td>
+  </tr>
+  <tr>
+    <td><strong>VPN Gateway</strong></td>
+    <td>L1–L7</td>
+    <td>Operates at L3 for encapsulation (wraps L3 packets in new IP+encryption), but runs software at L7 (key exchange, auth daemon, management). See full section below.</td>
+  </tr>
+</table>
+
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  PART 6 — VPN DEEP DIVE                             -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="section-head">06 — VPN — Does It Have an Application Layer?</div>
+<h2>Yes. VPNs operate across ALL layers simultaneously.</h2>
+
+<p>This is one of the most misunderstood questions in networking. The answer is nuanced: a VPN operates at a specific layer for <em>data plane</em> (encapsulation), but it is a full application-stack system for <em>control plane</em> (key exchange, authentication, management).</p>
+
+<div class="infobox blue">
+  <div class="label">The Core Answer</div>
+  A VPN gateway is a full computer. It runs an operating system, has application-layer software (IKEv2 daemon, OpenVPN process, WireGuard kernel module + userspace tools), and communicates using full TCP/IP stacks for its control plane. It absolutely has an application layer — both as a <em>host</em> (running services) and as an <em>intermediary</em> (forwarding encapsulated traffic). "Network-layer device" means it <strong>encapsulates at L3</strong>, not that it stops at L3.
+</div>
+
+<h3>VPN Types by Layer</h3>
+<table>
+  <tr><th>VPN Type</th><th>Encapsulation Layer</th><th>Protocol</th><th>What's tunnelled</th></tr>
+  <tr>
+    <td><strong>IPSec (Tunnel mode)</strong></td>
+    <td>L3</td>
+    <td>ESP (IP proto 50) or AH (proto 51)</td>
+    <td>Entire original IP packet wrapped in new IP+ESP header. The inner IP header (with real src/dst) is encrypted.</td>
+  </tr>
+  <tr>
+    <td><strong>IPSec (Transport mode)</strong></td>
+    <td>L4</td>
+    <td>ESP/AH</td>
+    <td>Only the L4 payload (TCP/UDP) is encrypted; original IP header is preserved. Used host-to-host, not for gateway VPNs.</td>
+  </tr>
+  <tr>
+    <td><strong>GRE + IPSec</strong></td>
+    <td>L3</td>
+    <td>GRE (IP proto 47)</td>
+    <td>GRE wraps any L3 protocol (including multicast, OSPF packets), then IPSec encrypts the GRE tunnel. Common for site-to-site with routing protocol support.</td>
+  </tr>
+  <tr>
+    <td><strong>OpenVPN</strong></td>
+    <td>L2 or L3 (TUN/TAP)</td>
+    <td>TLS over UDP/TCP (port 1194)</td>
+    <td>TUN mode = L3 (routes), TAP mode = L2 (bridges Ethernet frames). Runs entirely in userspace via TLS library.</td>
+  </tr>
+  <tr>
+    <td><strong>WireGuard</strong></td>
+    <td>L3</td>
+    <td>UDP (configurable port)</td>
+    <td>UDP datagrams carry encrypted IP packets. Uses ChaCha20-Poly1305 + Curve25519. Implemented as Linux kernel module — extremely efficient.</td>
+  </tr>
+  <tr>
+    <td><strong>SSL VPN (HTTPS-based)</strong></td>
+    <td>L7</td>
+    <td>TLS (HTTPS, port 443)</td>
+    <td>Traffic tunnelled inside HTTPS. Looks like web traffic to deep packet inspection. Common in clientless VPNs (browser-based) and enterprise access.</td>
+  </tr>
+  <tr>
+    <td><strong>MPLS VPN</strong></td>
+    <td>L2.5 (between L2 and L3)</td>
+    <td>MPLS labels</td>
+    <td>Traffic forwarded by labels, not IP addresses. Used by ISPs for provider-managed VPNs (L3VPN with BGP/VRF, L2VPN/VPLS).</td>
+  </tr>
+</table>
+
+<h3>How IPSec Tunnel Mode Works — Step by Step</h3>
+
+<div class="flow-diagram">
+<pre>
+Original packet (client → server, before VPN):
+  ┌──────────────┬──────────────┬────────────────────────────────┐
+  │ IP hdr       │ TCP hdr      │ HTTP data                      │
+  │ Src:10.0.1.5 │ Dst port:443 │ GET /api/v1/...                │
+  │ Dst:10.2.3.8 │              │                                │
+  └──────────────┴──────────────┴────────────────────────────────┘
+
+After IPSec Tunnel Mode encapsulation at VPN Gateway A:
+  ┌────────────────┬───────┬───────────────────────────────────────────────────┐
+  │ NEW IP hdr     │ ESP   │ ENCRYPTED PAYLOAD                                 │
+  │ Src:198.51.1.1 │ hdr   │ ┌──────────────┬──────────────┬────────────────┐  │
+  │ Dst:203.0.2.1  │       │ │ orig IP hdr  │ TCP hdr      │ HTTP data      │  │
+  │ (GW-A pub IP)  │       │ │ Src:10.0.1.5 │ Dst port:443 │ (all hidden)   │  │
+  │ (GW-B pub IP)  │       │ │ Dst:10.2.3.8 │              │                │  │
+  └────────────────┴───────┴─┴──────────────┴──────────────┴────────────────┘──┘
+
+Transit routers only see: Src=198.51.1.1, Dst=203.0.2.1, Proto=50(ESP)
+Everything inside is opaque / encrypted.
+
+At VPN Gateway B (destination):
+  → ESP decryption: recovers original IP packet
+  → Routes to 10.2.3.8 on the internal network
+  → 10.2.3.8 receives the original unmodified packet
+</pre>
+</div>
+
+<h3>The Control Plane — Where the "Application Layer" Is</h3>
+<p>Before any encrypted data flows, the two VPN gateways must <strong>negotiate and establish the tunnel</strong>. This is the control plane, and it is fully application-layer:</p>
+
+<div class="two-col">
+  <div class="card">
+    <h3>IKEv2 (IPSec Key Exchange)</h3>
+    <ul>
+      <li>Runs over UDP port 500 (or 4500 for NAT traversal)</li>
+      <li><strong>Phase 1 (IKE_SA_INIT):</strong> Negotiate crypto algorithms, Diffie-Hellman exchange, establish IKE Security Association</li>
+      <li><strong>Phase 2 (IKE_AUTH):</strong> Authenticate each other (certificates or pre-shared key), establish Child SAs (IPSec SAs)</li>
+      <li>Each SA = a set of agreed parameters: encryption algorithm (AES-256-GCM), auth algorithm (SHA-384), DH group, SPI (Security Parameter Index), lifetime</li>
+      <li>This entire negotiation is an application-layer conversation</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>WireGuard Control Plane</h3>
+    <ul>
+      <li>Stateless — no dedicated handshake phase</li>
+      <li>Uses static public keys configured in advance</li>
+      <li>Handshake is embedded in first data packet (Noise protocol)</li>
+      <li>Key exchange via Curve25519 ECDH</li>
+      <li>Management interface: <code>wg</code> tool, <code>/etc/wireguard/wg0.conf</code> — fully userspace, application layer</li>
+      <li>Peer configuration, allowed IPs, keepalive — all managed via application-layer config and daemon</li>
+    </ul>
+  </div>
+</div>
+
+<div class="infobox green">
+  <div class="label">The Full Picture</div>
+  A VPN gateway simultaneously acts as:<br><br>
+  1. <strong>An L3 router</strong> — making routing decisions on the inner (decrypted) packet<br>
+  2. <strong>An L3 encapsulator</strong> — wrapping packets in a new IP+ESP header for transit<br>
+  3. <strong>A full host</strong> — running an OS, key exchange daemons (racoon, strongSwan, charon), management APIs, logging, RADIUS auth clients — all of which are application-layer software communicating over the network<br><br>
+  Communication does <strong>not</strong> end at L3 in a VPN. L3 is where the <em>data plane tunnelling</em> occurs. The VPN gateway is a full computer with an application layer — it just <em>also</em> processes packets at L3.
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  PART 7 — THE PHYSICAL LAYER ADDRESSING QUESTION     -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="section-head">07 — How the Physical Layer Knows Where to Send</div>
+<h2>It doesn't know. And that's intentional.</h2>
+
+<p>The physical layer is deliberately blind. Here is precisely how directionality works at each level of the stack — from logic to wire:</p>
+
+<h3>Step A — The Decision is Made at L2/L3</h3>
+<p>The router's L3 routing logic decides: <em>"This packet goes out GigabitEthernet0/2."</em> The L2 layer then decides: <em>"The next-hop MAC is AA:BB:CC:DD:EE:FF."</em> These decisions are made in software/ASIC above L1.</p>
+
+<h3>Step B — The NIC Driver Instructs the Physical Interface</h3>
+<p>The OS network stack passes the complete frame to the NIC driver, specifying <em>which interface</em> (e.g. <code>eth1</code>, port 2 of the switch ASIC). The NIC driver sets up a DMA transfer from memory to the transmit buffer of that specific port's MAC controller.</p>
+
+<h3>Step C — The PHY Chip Converts and Transmits</h3>
+<p>The MAC controller passes bits to the PHY (Physical Layer) chip. The PHY applies the appropriate encoding (e.g. 8B/10B, 64B/66B, PAM-4) and modulation, then drives the signal onto the medium — voltage on copper, laser pulse on fibre, RF on antenna. At this point the PHY has no concept of addresses, routing, or switching. It simply converts bits to signals on the exact physical port it was told to use by hardware above it.</p>
+
+<h3>Step D — The Cable Is a One-to-One Connection</h3>
+<p>In a switched Ethernet environment, every port has exactly <strong>one cable connected</strong> to exactly one other device. The physical layer doesn't need to "choose" — there's only one possible destination for signals on that cable. The "routing" decision was made at L2/L3; L1 simply executes the transmission on the port chosen by higher layers.</p>
+
+<h3>Step E — On Shared Media (WiFi, old coax)</h3>
+<p>On shared media, the physical layer genuinely broadcasts to everyone — there is no L1 addressing. Every station's receiver picks up the signal. The L2 layer (MAC) in each station reads the Destination MAC field and <em>discards</em> the frame if it doesn't match. Promiscuous mode (used by packet sniffers like Wireshark) disables this filtering — the NIC passes all received frames to the OS regardless of destination MAC.</p>
+
+<div class="infobox">
+  <div class="label">Summary — The Layered Addressing Handoff</div>
+  <ul style="margin:0; padding-left:18px">
+    <li><strong>L3 (IP):</strong> "This packet is destined for 203.0.113.10. Next hop is 10.0.0.1. Send it out interface eth1."</li>
+    <li><strong>L2 (MAC):</strong> "The frame's destination MAC is AA:BB:CC:DD:EE:FF. Transmit on port 3 of the switch."</li>
+    <li><strong>L1 (PHY):</strong> "Transmit these bits as electrical signals." → Done. No questions asked.</li>
+  </ul>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  PART 8 — THE TWO OSI STACKS IN MOTION              -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="section-head">08 — Two OSI Stacks Working Together</div>
+<h2>What "two stacks" actually means in a request</h2>
+
+<p>When we say a request involves "two OSI models working", we mean the <strong>client stack</strong> and the <strong>server stack</strong> are symmetric, peer entities. But there's more nuance: transit devices participate with <em>partial stacks</em>.</p>
+
+<div class="flow-diagram">
+<pre>
+CLIENT STACK        SWITCH          ROUTER              SWITCH        SERVER STACK
+(full L1–L7)       (L1–L2)         (L1–L3)             (L1–L2)       (full L1–L7)
+
+  L7 App ◄─────────────────────────────────────────────────────────► L7 App
+  L6 Pres                                                             L6 Pres
+  L5 Sess                                                             L5 Sess
+  L4 Trans ◄──────────────────────────────────────────────────────► L4 Trans
+  L3 Net  ──────────────────► L3 Net ─────────────────────────────► L3 Net
+  L2 DLink ──► L2 DLink       L2 DLink ──► L2 DLink    L2 DLink ──► L2 DLink
+  L1 Phys ──► L1 Phys ──────► L1 Phys     L1 Phys ──► L1 Phys ──► L1 Phys
+
+Legend:
+  ◄──────► = Logical peer communication (headers are written for this peer)
+  ──────►  = Actual frame/bit forwarding
+</pre>
+</div>
+
+<p>Notice that:</p>
+<ul>
+  <li>L7 through L5 exist only at the two endpoints. No intermediate device touches them.</li>
+  <li>L4 (TCP) is also end-to-end — only the client and server manage TCP state. A router does not acknowledge TCP segments on behalf of either host.</li>
+  <li>L3 (IP) is end-to-end for addressing, but each router processes the IP header (reads Dst IP, decrements TTL, checks routing table).</li>
+  <li>L2 (Ethernet) is link-local — a brand new frame is constructed at each hop. The frame that leaves the client is <em>not</em> the same frame that arrives at the server.</li>
+  <li>L1 is per-cable — different physical signals on every link segment.</li>
+</ul>
+
+<div class="infobox blue">
+  <div class="label">The Beautiful Asymmetry</div>
+  L4–L7 see only two participants: client and server.<br>
+  L3 sees a path through many routers but one logical source and one destination.<br>
+  L2 sees only two neighbours: the device on each end of a single cable.<br>
+  L1 sees only electrons, photons, or radio waves on one physical link.<br><br>
+  Each layer has a completely different scope of "who am I talking to" — and they stack perfectly to make the whole system work.
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  PART 9 — QUICK REFERENCE                            -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="section-head">09 — Quick Reference</div>
+
+<table>
+  <tr>
+    <th>Layer</th><th>PDU</th><th>Address Type</th><th>Scope</th><th>Key Protocols</th><th>Key Devices</th>
+  </tr>
+  <tr>
+    <td><span class="l7c">L7 Application</span></td>
+    <td>Data</td><td>URL / hostname</td><td>End-to-end</td>
+    <td>HTTP, DNS, SMTP, SSH, FTP, SNMP</td>
+    <td>Hosts, proxies, WAFs, API gateways</td>
+  </tr>
+  <tr>
+    <td><span class="l6c">L6 Presentation</span></td>
+    <td>Data</td><td>—</td><td>End-to-end</td>
+    <td>TLS/SSL, JPEG, MPEG, gzip, ASCII</td>
+    <td>Hosts, TLS terminators</td>
+  </tr>
+  <tr>
+    <td><span class="l5c">L5 Session</span></td>
+    <td>Data</td><td>Session ID</td><td>End-to-end</td>
+    <td>NetBIOS, RPC, SIP, PPTP</td>
+    <td>Hosts</td>
+  </tr>
+  <tr>
+    <td><span class="l4c">L4 Transport</span></td>
+    <td>Segment / Datagram</td><td>Port number</td><td>End-to-end (process)</td>
+    <td>TCP, UDP, SCTP, QUIC</td>
+    <td>Hosts, stateful FW, L4 LB</td>
+  </tr>
+  <tr>
+    <td><span class="l3c">L3 Network</span></td>
+    <td>Packet</td><td>IP address</td><td>End-to-end (logical)</td>
+    <td>IPv4, IPv6, ICMP, OSPF, BGP, IPSec</td>
+    <td>Routers, L3 switches, VPN gateways</td>
+  </tr>
+  <tr>
+    <td><span class="l2c">L2 Data Link</span></td>
+    <td>Frame</td><td>MAC address</td><td>Single hop (link-local)</td>
+    <td>Ethernet, WiFi (802.11), ARP, VLAN (802.1Q), PPP</td>
+    <td>Switches, bridges, APs, NICs</td>
+  </tr>
+  <tr>
+    <td><span class="l1c">L1 Physical</span></td>
+    <td>Bits</td><td>None</td><td>Single cable/signal</td>
+    <td>Ethernet PHY, DSL, SONET, 802.11 PHY</td>
+    <td>Cables, hubs, repeaters, transceivers</td>
+  </tr>
+</table>
+
+<hr>
+
+<footer>
+  OSI Reference Model · IEEE 802.x · RFC 793 (TCP) · RFC 791 (IP) · RFC 826 (ARP) · RFC 7296 (IKEv2) · RFC 8446 (TLS 1.3)
+</footer>
+
+</body>
+</html>
